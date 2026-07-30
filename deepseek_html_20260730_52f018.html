@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus Automation · Live Dashboard</title>
+
+    <!-- Google Font (Inter for clean dashboard look) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome 6 (Free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+    <style>
+        /* ===== RESET ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #06070a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            padding: 12px;
+        }
+
+        /* ===== STORY FRAME (1080x1920) ===== */
+        .story-frame {
+            width: 540px;
+            max-width: 100%;
+            aspect-ratio: 9 / 16;
+            background: radial-gradient(ellipse at 50% 0%, #141a26 0%, #080b12 100%);
+            border-radius: 36px;
+            padding: 22px 20px 18px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.95), 0 0 0 1px rgba(255, 255, 255, 0.03);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Glow layers */
+        .story-frame::before {
+            content: '';
+            position: absolute;
+            top: -40%;
+            left: -30%;
+            width: 70%;
+            height: 70%;
+            background: radial-gradient(circle, rgba(30, 80, 200, 0.07) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .story-frame::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            right: -30%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(120, 40, 200, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .story-frame > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== SCROLLBAR (invisible) ===== */
+        ::-webkit-scrollbar { width: 0; }
+
+        /* ===== TOP HEADER: Logo + Time + Live Badge ===== */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #4facfe, #00c6fb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 22px;
+            font-weight: 900;
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.25);
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .logo-text small {
+            display: block;
+            font-size: 9px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .live-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(46, 204, 113, 0.12);
+            padding: 4px 12px 4px 8px;
+            border-radius: 100px;
+            border: 1px solid rgba(46, 204, 113, 0.15);
+        }
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 12px rgba(46, 204, 113, 0.6);
+            animation: pulse-dot 1.8s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+        .live-label {
+            color: #2ecc71;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .header-time {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        /* ===== WELCOME ===== */
+        .welcome-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 18px;
+        }
+        .welcome-text h2 {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .welcome-text h2 span {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .welcome-text p {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 11px;
+            font-weight: 400;
+            margin-top: 2px;
+        }
+        .update-time {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 9px;
+            font-weight: 500;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 4px 10px;
+            border-radius: 100px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        /* ===== KPI ROW (4 cards) ===== */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .kpi-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 14px;
+            padding: 12px 8px;
+            text-align: center;
+            transition: 0.2s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .kpi-card:hover {
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.08);
+        }
+
+        .kpi-icon {
+            font-size: 14px;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 4px;
+        }
+        .kpi-value {
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .kpi-value .currency {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.4);
+            margin-right: 1px;
+        }
+        .kpi-label {
+            color: rgba(255,255,255,0.3);
+            font-size: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 3px;
+        }
+        .kpi-change {
+            font-size: 8px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 1px 6px;
+            border-radius: 100px;
+            background: rgba(46,204,113,0.10);
+            color: #2ecc71;
+            margin-top: 4px;
+        }
+        .kpi-change.down {
+            background: rgba(231,76,60,0.10);
+            color: #e74c3c;
+        }
+
+        /* ===== CHART + TRANSACTIONS (split row) ===== */
+        .mid-section {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        /* --- Mini Chart (CSS only) --- */
+        .chart-box {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 12px 12px 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .chart-header .title {
+            color: rgba(255,255,255,0.25);
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+        .chart-header .value {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .mini-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 50px;
+            margin-top: 6px;
+        }
+        .bar {
+            flex: 1;
+            background: linear-gradient(180deg, #4facfe, #00c6fb);
+            border-radius: 3px 3px 0 0;
+            height: var(--h);
+            min-height: 4px;
+            opacity: 0.7;
+            transition: 0.3s;
+            position: relative;
+        }
+        .bar:hover {
+            opacity: 1;
+        }
+
+        /* --- Transactions table --- */
+        .transactions-box {
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(8px);
+            border-radius: 16px;
+            padding: 12px 10px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .trans-header {
+            color: rgba(255,255,255,0.25);
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 8px;
+        }
+
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .tx-item:last-child {
+            border-bottom: none;
+        }
+        .tx-left {
+            display: flex;
+            flex-direction: column;
+        }
+        .tx-client {
+            color: #fff;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        .tx-service {
+            color: rgba(255,255,255,0.25);
+            font-size: 7px;
+            font-weight: 400;
+        }
+        .tx-right {
+            text-align: right;
+        }
+        .tx-amount {
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .tx-status {
+            font-size: 7px;
+            font-weight: 600;
+            padding: 1px 6px;
+            border-radius: 100px;
+            display: inline-block;
+            margin-top: 2px;
+        }
+        .tx-status.paid {
+            background: rgba(46,204,113,0.12);
+            color: #2ecc71;
+        }
+        .tx-status.pending {
+            background: rgba(243,156,18,0.12);
+            color: #f1c40f;
+        }
+        .tx-status.overdue {
+            background: rgba(231,76,60,0.12);
+            color: #e74c3c;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            padding-top: 12px;
+        }
+        .footer .brand {
+            color: rgba(255,255,255,0.10);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .footer .live-timestamp {
+            color: rgba(255,255,255,0.15);
+            font-size: 8px;
+            font-weight: 400;
+        }
+        .footer .live-timestamp i {
+            margin-right: 4px;
+            color: #2ecc71;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .story-frame { width: 100%; border-radius: 0; padding: 16px 12px; }
+            .kpi-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .mid-section { grid-template-columns: 1fr; gap: 10px; }
+            .logo-text { font-size: 14px; }
+            .welcome-text h2 { font-size: 18px; }
+        }
+        @media (max-width: 400px) {
+            .dashboard-header { flex-direction: column; align-items: flex-start; }
+            .header-right { width: 100%; justify-content: space-between; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="story-frame" id="dashboard">
+
+    <!-- ===== HEADER ===== -->
+    <div class="dashboard-header">
+        <div class="logo-area">
+            <div class="logo-icon">N</div>
+            <div class="logo-text">
+                Nexus Automation
+                <small>Agency · AI Ops</small>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="live-badge">
+                <span class="live-dot"></span>
+                <span class="live-label">Live</span>
+            </div>
+            <span class="header-time" id="headerTime">09:42 AM</span>
+        </div>
+    </div>
+
+    <!-- ===== WELCOME ===== -->
+    <div class="welcome-row">
+        <div class="welcome-text">
+            <h2>Welcome back, <span>Oussama</span> 👋</h2>
+            <p>Your agency performance · real‑time</p>
+        </div>
+        <span class="update-time"><i class="far fa-clock"></i> Updated now</span>
+    </div>
+
+    <!-- ===== KPI CARDS ===== -->
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="kpi-value"><span class="currency">$</span><span class="counter" data-target="427">0</span></div>
+            <div class="kpi-label">Today's Revenue</div>
+            <div class="kpi-change"><i class="fas fa-arrow-up"></i> +8.2%</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-users"></i></div>
+            <div class="kpi-value"><span class="counter" data-target="28">0</span></div>
+            <div class="kpi-label">Active Clients</div>
+            <div class="kpi-change"><i class="fas fa-arrow-up"></i> +3</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="kpi-value"><span class="currency">$</span><span class="counter" data-target="193">0</span></div>
+            <div class="kpi-label">Avg. Deal</div>
+            <div class="kpi-change"><i class="fas fa-arrow-up"></i> +$15</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-value"><span class="counter" data-target="94">0</span>%</div>
+            <div class="kpi-label">Retention</div>
+            <div class="kpi-change down"><i class="fas fa-arrow-down"></i> -2%</div>
+        </div>
+    </div>
+
+    <!-- ===== MID SECTION: Chart + Transactions ===== -->
+    <div class="mid-section">
+        <!-- Mini Chart -->
+        <div class="chart-box">
+            <div class="chart-header">
+                <span class="title"><i class="fas fa-chart-line" style="margin-right:4px;"></i> Weekly Revenue</span>
+                <span class="value">$5,420</span>
+            </div>
+            <div class="mini-chart">
+                <div class="bar" style="--h: 32px;"></div>
+                <div class="bar" style="--h: 28px;"></div>
+                <div class="bar" style="--h: 40px;"></div>
+                <div class="bar" style="--h: 22px;"></div>
+                <div class="bar" style="--h: 46px;"></div>
+                <div class="bar" style="--h: 38px;"></div>
+                <div class="bar" style="--h: 50px;"></div>
+            </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div class="transactions-box">
+            <div class="trans-header"><i class="fas fa-receipt" style="margin-right:4px;"></i> Recent activity</div>
+            <div class="tx-item">
+                <div class="tx-left">
+                    <span class="tx-client">Al Rawabi</span>
+                    <span class="tx-service">Chatbot</span>
+                </div>
+                <div class="tx-right">
+                    <div class="tx-amount">$240</div>
+                    <span class="tx-status pending">Pending</span>
+                </div>
+            </div>
+            <div class="tx-item">
+                <div class="tx-left">
+                    <span class="tx-client">Safra Restaurant</span>
+                    <span class="tx-service">WhatsApp Automation</span>
+                </div>
+                <div class="tx-right">
+                    <div class="tx-amount">$180</div>
+                    <span class="tx-status paid">Paid</span>
+                </div>
+            </div>
+            <div class="tx-item">
+                <div class="tx-left">
+                    <span class="tx-client">Techno Academy</span>
+                    <span class="tx-service">Smart Registration</span>
+                </div>
+                <div class="tx-right">
+                    <div class="tx-amount">$320</div>
+                    <span class="tx-status overdue">Overdue</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="footer">
+        <span class="brand"><i class="fas fa-bolt" style="margin-right:4px;"></i> Nexus Automation · v2.0</span>
+        <span class="live-timestamp"><i class="fas fa-circle" style="font-size:6px;"></i> Data live · <span id="footerTime">31 Jul 2026 09:42</span></span>
+    </div>
+
+</div>
+
+<script>
+    // ===== 1. REAL CLOCK =====
+    function updateClock() {
+        const now = new Date();
+        let h = now.getHours();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const timeStr = `${h}:${m} ${ampm}`;
+        document.getElementById('headerTime').textContent = timeStr;
+        const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const dateStr = `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} ${timeStr}`;
+        document.getElementById('footerTime').textContent = dateStr;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    // ===== 2. COUNTER ANIMATION (on load) =====
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.dataset.target);
+            const duration = 1200; // ms
+            const startTime = performance.now();
+            function updateCounter(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                // easeOutQuart
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.floor(eased * target);
+                counter.textContent = current;
+                if (progress < 1) {
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target;
+                }
+            }
+            requestAnimationFrame(updateCounter);
+        });
+    });
+
+    // ===== 3. SIMULATE LIVE UPDATES (random small changes) =====
+    setInterval(() => {
+        // Randomly tweak the "Today's Revenue" by a small amount
+        const revenueCard = document.querySelector('.kpi-card:first-child .counter');
+        if (revenueCard) {
+            const current = parseInt(revenueCard.textContent);
+            const delta = Math.floor(Math.random() * 6) - 2; // -2 to +3
+            const newVal = Math.max(400, current + delta);
+            revenueCard.textContent = newVal;
+        }
+        // Update the chart bars slightly (just for visual effect)
+        const bars = document.querySelectorAll('.mini-chart .bar');
+        bars.forEach(bar => {
+            const currentH = parseFloat(bar.style.getPropertyValue('--h')) || 30;
+            const change = Math.floor(Math.random() * 6) - 2;
+            const newH = Math.min(56, Math.max(16, currentH + change));
+            bar.style.setProperty('--h', newH + 'px');
+        });
+    }, 4000); // every 4 seconds
+</script>
+
+</body>
+</html>
